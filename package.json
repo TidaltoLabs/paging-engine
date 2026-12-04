@@ -1,0 +1,24 @@
+{
+  "name": "tidaltolabs-paging-engine-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.5.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "vitest run packages",
+    "test:browser": "node --test tests/browser.test.mjs",
+    "check": "pnpm run build && pnpm run typecheck && pnpm test && pnpm run test:browser"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.1.2",
+    "esbuild": "0.28.2",
+    "happy-dom": "20.11.1",
+    "playwright": "1.62.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

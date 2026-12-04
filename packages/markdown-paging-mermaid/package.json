@@ -1,0 +1,39 @@
+{
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TidaltoLabs/paging-engine.git"
+  },
+  "name": "@tidaltolabs/markdown-paging-mermaid",
+  "dependencies": {
+    "@tidaltolabs/paging-engine": "workspace:^",
+    "markdown-it": "14.3.3",
+    "mermaid": "11.16.0",
+    "@mermaid-js/layout-elk": "0.2.2"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.1.2"
+  }
+}
