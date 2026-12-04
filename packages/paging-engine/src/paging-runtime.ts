@@ -186,10 +186,12 @@ export function removeInheritedPagedSplitJustification(
 function createPagedRenderIdentity(
   payload: PageDocument,
   options: PagingOptions,
-  registryRevision: number
+  registryRevision: number,
+  root: HTMLElement
 ) {
   return JSON.stringify({
-    payload, styles: options.styles, blockConfiguration: options.blockConfiguration, registryRevision
+    payload, styles: options.styles, blockConfiguration: options.blockConfiguration, registryRevision,
+    root: createNodeSignature(root.cloneNode(false))
   });
 }
 
@@ -453,23 +455,21 @@ export class PagedDocumentRuntime {
     const pagedIdentity = createPagedRenderIdentity(
       payload,
       options,
-      this.contentBlocks.revision
+      this.contentBlocks.revision,
+      nextArticle
     );
     const cachedSource = this.activePreviewer?.chunker.source;
     const cachedArticle = cachedSource
       ? getArticle(cachedSource)
       : undefined;
-    const prefixLength =
-      target === "preview" &&
-      cachedArticle &&
-      pagedIdentity === this.pagedIdentity
-        ? findCommonPrefixLength(
-            this.pagedSignatures,
-            nextSignatures
-          )
-        : 0;
+    const canReuse = target === "preview" && Boolean(cachedArticle) &&
+      pagedIdentity === this.pagedIdentity;
+    const prefixLength = canReuse
+      ? findCommonPrefixLength(this.pagedSignatures, nextSignatures)
+      : 0;
 
     if (
+      canReuse &&
       this.pagedLastResult &&
       prefixLength === this.pagedSignatures.length &&
       prefixLength === nextSignatures.length

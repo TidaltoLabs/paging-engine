@@ -17,8 +17,9 @@ const markdown = new MarkdownIt({ html: false })
 
 const runtime = new PagedDocumentRuntime(document.querySelector("main"), registry);
 
-globalThis.paginate = ({ source, format = "markdown", blockConfiguration, target }) => {
+globalThis.paginate = ({ source, format = "markdown", blockConfiguration, target, className }) => {
   const article = document.createElement("article");
+  if (className) article.className = className;
   article.innerHTML = format === "markdown" ? markdown.render(source) : source;
   const page = createPageConfig();
   page.paper.format = "A5";

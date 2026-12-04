@@ -120,6 +120,24 @@ test("Markdown 图片按需加载，并与相邻标题和图注同页", async ()
   }
 });
 
+test("后提交的请求取代旧请求，根节点样式变化会重新分页", async () => {
+  const page = await openPage();
+  try {
+    const results = await page.evaluate(async () => {
+      const oldRequest = globalThis.paginate({ source: "# 旧请求" });
+      const nextRequest = globalThis.paginate({ source: "# 新请求", className: "initial" });
+      const [canceled, initial] = await Promise.all([oldRequest, nextRequest]);
+      const next = await globalThis.paginate({ source: "# 新请求", className: "updated" });
+      return { canceled: canceled === undefined, initial: initial.pageCount, updated: next.pageCount };
+    });
+    assert.deepEqual(results, { canceled: true, initial: 1, updated: 1 });
+    assert.equal(await page.locator(".pagedjs_page article.updated h1").innerText(), "新请求");
+    assert.equal(await page.locator(".pagedjs_page article.initial").count(), 0);
+  } finally {
+    await page.close();
+  }
+});
+
 test("同一运行时按文档配置 Mermaid 和 ECharts，并保留 SVG 或 PNG 结果", async () => {
   const page = await openPage();
   try {
