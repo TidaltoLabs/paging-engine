@@ -79,7 +79,7 @@ export function createIncrementalPaginationPlan(
   return {
     prefixLength,
     invalidationPageIndex,
-    startToken: pages[invalidationPageIndex]?.startToken
+    startToken: pages[invalidationPageIndex]!.startToken
   };
 }
 

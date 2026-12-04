@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, it, vi } from "vitest";
-import { waitForImages } from "../src/index.js";
+import { waitForImage, waitForImages } from "../src/index.js";
 
 function createPendingImage() {
   const image = document.createElement("img");
@@ -13,6 +13,35 @@ function createPendingImage() {
 }
 
 describe("文档图片就绪等待", () => {
+  it("监听设置后图片已就绪时结束，已过期的请求不再解码", async () => {
+    const image = createPendingImage();
+    let reads = 0;
+    Object.defineProperty(image, "complete", { get: () => ++reads > 1 });
+    image.decode = vi.fn();
+    await waitForImage(image);
+    await waitForImage(createPendingImage(), undefined, AbortSignal.abort());
+    expect(image.decode).not.toHaveBeenCalled();
+  });
+
+  it("decode 拒绝先于 error，等待 error 后才结束，重复回调被忽略", async () => {
+    const image = createPendingImage();
+    let failDecode!: (error: Error) => void;
+    image.decode = () => new Promise((_, reject) => { failDecode = reject; });
+    const controller = new AbortController();
+    const waiting = waitForImage(image, 1000, controller.signal);
+    image.dispatchEvent(new Event("error"));
+    Object.defineProperty(image, "complete", { get: () => true });
+    failDecode(new Error("晚于图片错误事件"));
+    await expect(waiting).resolves.toBeUndefined();
+
+    const next = createPendingImage();
+    next.decode = async () => { throw new Error("等待后续事件"); };
+    const abort = new AbortController();
+    const another = waitForImage(next, 1000, abort.signal);
+    await Promise.resolve();
+    abort.abort();
+    await expect(another).resolves.toBeUndefined();
+  });
   it("图片正常加载后立即完成", async () => {
     const image = createPendingImage();
     image.decode = vi.fn(() => new Promise(() => undefined));

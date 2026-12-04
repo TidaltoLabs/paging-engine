@@ -33,6 +33,30 @@ function createPage(
 }
 
 describe("快速预览增量分页计划", () => {
+  it("无法引用源节点或页码时不采用缓存", () => {
+    const page = document.createElement("div");
+    const parent = document.createElement("p");
+    const text = document.createTextNode("正文");
+    expect(findSourceNodePageIndex([{ element: page }], undefined)).toBeUndefined();
+    expect(findSourceNodePageIndex([{ element: page }], text)).toBeUndefined();
+    parent.append(text);
+    expect(findSourceNodePageIndex([{ element: page }], text)).toBeUndefined();
+    parent.dataset.ref = "parent";
+    expect(findSourceNodePageIndex([{ element: page }], text)).toBeUndefined();
+    page.append(parent.cloneNode(true));
+    expect(findSourceNodePageIndex([{ element: page }], text)).toBe(0);
+  });
+
+  it("增量内容可由文档片段或单独文本节点组成", () => {
+    const fragment = document.createDocumentFragment();
+    const parent = document.createElement("p");
+    fragment.append(parent);
+    const text = document.createTextNode("只有文字");
+    assignPagedSourceReferences(text, () => "unused");
+    assignPagedSourceReferences(fragment, () => "paragraph");
+    expect(parent.dataset.ref).toBe("paragraph");
+    expect(text.textContent).toBe("只有文字");
+  });
   it("从变化块所在页的前一页开始续排", () => {
     const sourceNodes = [
       createSourceNode("a"),

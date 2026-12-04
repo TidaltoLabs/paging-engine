@@ -20,13 +20,14 @@ export function markdownItPaging(markdown: MarkdownIt) {
     for (const [index, token] of tokens.entries()) {
       if (token.type === "paragraph_open") {
         const content = tokens[index + 1];
+        const closing = tokens[index + 2];
+        if (closing?.type !== "paragraph_close") continue;
         const image = getStandaloneImage(content);
         if (image) {
           image.meta = { ...image.meta, pagingCaption: true };
           token.tag = "figure";
           token.attrJoin("class", "md-document-image-block");
-          const closing = tokens[index + 2];
-          if (closing?.type === "paragraph_close") closing.tag = "figure";
+          closing.tag = "figure";
         } else if (content?.children?.some((child) => child.type === "code_inline")) {
           token.attrJoin("class", "md-inline-code-paragraph");
         }

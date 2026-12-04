@@ -7,17 +7,6 @@ export interface MermaidBoxSize {
   height: number;
 }
 
-export type MermaidOutputMode = "inline-svg" | "svg-image";
-
-export function resolveMermaidOutputMode(
-  search: string
-): MermaidOutputMode {
-  return new URLSearchParams(search).get("mermaid-output") ===
-    "inline-svg"
-    ? "inline-svg"
-    : "svg-image";
-}
-
 export function getLockedMermaidBoxSize(
   size: MermaidBoxSize
 ): MermaidBoxSize | undefined {
@@ -92,10 +81,4 @@ export function replaceMermaidSvgWithImage(diagram: HTMLElement) {
   }
   svg.replaceWith(image);
   return image;
-}
-
-export function replaceMermaidSvgWithImages(container: ParentNode) {
-  for (const diagram of container.querySelectorAll<HTMLElement>(".mermaid")) {
-    replaceMermaidSvgWithImage(diagram);
-  }
 }

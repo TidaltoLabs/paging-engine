@@ -197,7 +197,7 @@ describe("回填把整串连续标题当作媒体组的一部分", () => {
         <figure class="md-document-image-block" data-ref="media-block"
           data-media-backfill-id="media-1"
           data-media-baseline-width="600" data-media-baseline-height="400">
-          <img class="md-document-image">
+          <img class="md-document-image" data-media-backfill-visual>
         </figure>
       </div></div>`;
     const contents = root.querySelectorAll<HTMLElement>(".pagedjs_page_content");
@@ -244,7 +244,7 @@ describe("回填的强制换页判定要看整串连续标题", () => {
         <figure class="md-document-image-block" data-ref="media-block"
           data-media-backfill-id="media-1"
           data-media-baseline-width="600" data-media-baseline-height="400">
-          <img class="md-document-image">
+          <img class="md-document-image" data-media-backfill-visual>
         </figure>
       </div></div>`;
     document.body.append(root);

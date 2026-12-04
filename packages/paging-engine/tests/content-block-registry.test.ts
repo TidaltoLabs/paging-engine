@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   collectContentBlockDiagnostics,
   ContentBlockRegistry,
+  showContentBlockError,
   type ContentBlockExtension,
   type ContentBlockRenderer,
   type ContentBlockRunOptions
@@ -35,6 +36,52 @@ function createRoot(html: string) {
 afterEach(() => vi.useRealTimers());
 
 describe("内容块扩展注册", () => {
+  it("未加载、未产出媒体和已取消的注册项不进入布局", async () => {
+    const registry = new ContentBlockRegistry();
+    const load = vi.fn(async () => ({ async render() {}, media() { return undefined; } }));
+    registry.register(extension(load));
+    const root = createRoot("<div class='sample'></div>");
+    registry.identify(root);
+    await expect(registry.collectMedia(root, options)).resolves.toEqual([]);
+    const canceled = { ...options, signal: AbortSignal.abort() };
+    await expect(registry.render(root, canceled)).resolves.toEqual(new Map());
+    await expect(registry.collectMedia(root, canceled)).resolves.toEqual([]);
+    expect(load).not.toHaveBeenCalled();
+    await registry.render(root, options);
+    await expect(registry.collectMedia(root, options)).resolves.toEqual([]);
+  });
+
+  it("同批次已完成的块不因后一块失败而被替换", async () => {
+    const registry = new ContentBlockRegistry();
+    registry.register({ ...extension(async () => ({
+      async render(_root, nodes) {
+        nodes[0]!.removeAttribute("data-pending");
+        throw new Error("第二块失败");
+      }
+    })), pendingSelector: "[data-pending]" });
+    const root = createRoot("<div class='sample' data-pending>完成</div><div class='sample' data-pending>失败</div>");
+    await registry.render(root, options);
+    await expect(registry.collectMedia(root, options)).resolves.toEqual([]);
+    expect(root.firstElementChild?.textContent).toBe("完成");
+    expect(collectContentBlockDiagnostics(root)).toHaveLength(1);
+    const unknown = createRoot("<div>未知块</div>");
+    showContentBlockError(unknown.firstElementChild as HTMLElement, "无法呈现");
+    expect(unknown.textContent).toContain("无法呈现");
+  });
+
+  it("媒体测量出错时保留块名与诊断", async () => {
+    const registry = new ContentBlockRegistry();
+    registry.register(extension(async () => ({
+      async render() {},
+      media() { throw new Error("媒体不可测量"); }
+    })));
+    const root = createRoot("<div class='sample'>图表</div>");
+    await registry.render(root, options);
+    await expect(registry.collectMedia(root, options)).resolves.toEqual([]);
+    expect(collectContentBlockDiagnostics(root)).toMatchObject([
+      { extensionId: "sample", message: "媒体不可测量", phase: "render" }
+    ]);
+  });
   it("只在有匹配内容时加载，共享一次加载并按请求传递配置", async () => {
     const registry = new ContentBlockRegistry();
     const render = vi.fn<ContentBlockRenderer["render"]>(async () => {});

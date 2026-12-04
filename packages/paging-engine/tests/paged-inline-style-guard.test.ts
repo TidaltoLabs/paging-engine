@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   INLINE_STYLE_STASH_ATTRIBUTE,
   restoreStashedInlineStyles,
@@ -12,6 +12,16 @@ function createRoot(html: string) {
   root.innerHTML = html;
   return root;
 }
+
+it("运行环境重复评估模块时沿用已注册的样式钩子", async () => {
+  vi.resetModules();
+  const { InlineStyleVisibilityHandler } = await import("../src/paged-inline-style-guard.js");
+  const handler = new InlineStyleVisibilityHandler({}, {}, {});
+  const root = createRoot('<p style="color:red">文本</p>');
+  handler.beforeParsed(root);
+  handler.filter(root);
+  expect(root.querySelector("p")?.getAttribute("style")).toBe("color:red");
+});
 
 describe("Paged.js 内联样式防误判", () => {
   it("暂存后元素不再带 style 属性，原值记录在暂存属性中", () => {

@@ -34,6 +34,9 @@ export interface PagingOptions {
   cover?: PageDocument["cover"];
   target?: PagingTarget;
   styles?: string;
+  measurementStyles?: string;
+  fitTablesToPageWidth?: boolean;
+  allowIncompleteTableGeometry?: boolean;
   blockConfiguration?: Readonly<Record<string, unknown>>;
   signal?: AbortSignal;
 }
@@ -42,6 +45,7 @@ export interface PagingResult {
   pageCount: number;
   sequence: PagedPageSequence;
   contentBlockDiagnostics: ContentBlockDiagnostic[];
+  blockTimings: Record<string, BlockTiming>;
   timings: {
     setupMs: number;
     mediaMs: number;
@@ -50,6 +54,18 @@ export interface PagingResult {
     finalizeMs: number;
     totalMs: number;
   };
+}
+
+interface BlockTiming {
+  renderMs: number;
+  fitMs: number;
+  finalizeMs: number;
+}
+
+function getBlockTiming(timings: Map<string, BlockTiming>, id: string) {
+  const timing = timings.get(id) ?? { renderMs: 0, fitMs: 0, finalizeMs: 0 };
+  timings.set(id, timing);
+  return timing;
 }
 
 function validatePageAppearance(config: PageConfig) {
@@ -191,14 +207,15 @@ function createPagedRenderIdentity(
 ) {
   return JSON.stringify({
     payload, styles: options.styles, blockConfiguration: options.blockConfiguration, registryRevision,
+    measurementStyles: options.measurementStyles,
+    fitTablesToPageWidth: options.fitTablesToPageWidth,
+    allowIncompleteTableGeometry: options.allowIncompleteTableGeometry,
     root: createNodeSignature(root.cloneNode(false))
   });
 }
 
 function getArticle(container: ParentNode) {
-  return (
-    container.querySelector<HTMLElement>("[data-paging-document]") ?? undefined
-  );
+  return container.querySelector<HTMLElement>("[data-paging-document]");
 }
 
 function replacePreparedPrefix(
@@ -209,11 +226,9 @@ function replacePreparedPrefix(
   const nextNodes = Array.from(nextArticle.childNodes);
   const previousNodes = Array.from(previousArticle.childNodes);
   for (let index = 0; index < prefixLength; index += 1) {
-    const nextNode = nextNodes[index];
-    const previousNode = previousNodes[index];
-    if (!nextNode || !previousNode) {
-      break;
-    }
+    // 增量计划已核对前缀长度，替换过程中两个节点快照保持稳定。
+    const nextNode = nextNodes[index]!;
+    const previousNode = previousNodes[index]!;
     nextNode.replaceWith(previousNode.cloneNode(true));
   }
 }
@@ -221,14 +236,21 @@ function replacePreparedPrefix(
 async function preparePagedMedia(
   registry: ContentBlockRegistry,
   root: ParentNode,
-  options: ContentBlockRunOptions
+  options: ContentBlockRunOptions,
+  timings: Map<string, BlockTiming>
 ) {
-  await registry.render(root, { ...options, phase: "measurement" });
+  for (const [id, duration] of await registry.render(root, { ...options, phase: "measurement" })) {
+    getBlockTiming(timings, id).renderMs += duration;
+  }
   await waitForImages(root, undefined, options.signal);
   const media = await registry.collectMedia(root, options);
   prepareRegisteredMediaBackfillBlocks(media);
-  for (const { node, item } of media) {
+  for (const { extensionId, node, item } of media) {
+    const timing = getBlockTiming(timings, extensionId);
+    const fitStarted = performance.now();
     fitMediaBlock(item, options);
+    timing.fitMs += performance.now() - fitStarted;
+    const conversionStarted = performance.now();
     try {
       const replacement = item.finalize?.();
       if (replacement && item.visual.dataset.mediaBackfillVisual) {
@@ -237,6 +259,7 @@ async function preparePagedMedia(
     } catch (error) {
       showContentBlockError(node, error);
     }
+    timing.finalizeMs += performance.now() - conversionStarted;
   }
 }
 
@@ -508,19 +531,24 @@ export class PagedDocumentRuntime {
       target, ...dimensions, signal, configuration: options.blockConfiguration ?? {}
     };
     const mediaStartedAt = performance.now();
-    await this.contentBlocks.render(content, { ...blockOptions, phase: "before-measurement" });
+    const blockTimings = new Map<string, BlockTiming>();
+    for (const [id, duration] of await this.contentBlocks.render(content, { ...blockOptions, phase: "before-measurement" })) {
+      getBlockTiming(blockTimings, id).renderMs += duration;
+    }
     if (!shouldContinue()) return undefined;
     if (this.contentBlocks.hasBlocks(content) ||
         content.querySelector("table, [data-semantic-region='cover'], p.md-inline-code-paragraph")) {
-      const measurement = mountMeasurementContainer(documentRef, content, payload.config, css);
+      const measurement = mountMeasurementContainer(
+        documentRef, content, payload.config, options.measurementStyles ?? css
+      );
       try {
         await documentRef.fonts.ready;
         protectFittableInlineCodeParagraphs(measurement.host, dimensions.height);
         stabilizePagedTableColumns(measurement.host, dimensions.height, {
-          fitToAvailableWidth: true
+          fitToAvailableWidth: options.fitTablesToPageWidth ?? true
         });
         constrainSemanticCoversToPage(measurement.host, dimensions.height);
-        await preparePagedMedia(this.contentBlocks, measurement.host, blockOptions);
+        await preparePagedMedia(this.contentBlocks, measurement.host, blockOptions, blockTimings);
       } finally {
         measurement.restore();
       }
@@ -590,7 +618,8 @@ export class PagedDocumentRuntime {
           this.root
         );
       };
-      const invariants = [...createTableRowInvariants(), createStrandedHeadingInvariant()];
+      const invariants = createTableRowInvariants();
+      if (!options.allowIncompleteTableGeometry) invariants.push(createStrandedHeadingInvariant());
       const invariantContext = {
         source: repaginationSource,
         rendered: this.root
@@ -605,7 +634,9 @@ export class PagedDocumentRuntime {
           context: invariantContext,
           repaginate
         });
-        const fatal = result.unresolved.filter((item) => item.severity === "error");
+        const fatal = options.allowIncompleteTableGeometry
+          ? []
+          : result.unresolved.filter((item) => item.severity === "error");
         if (fatal.length > 0) {
           throw new Error(describeUnresolvedInvariants(fatal));
         }
@@ -731,6 +762,7 @@ export class PagedDocumentRuntime {
       pageCount: pageSequence.physicalPageCount,
       sequence: pageSequence,
       contentBlockDiagnostics: diagnostics,
+      blockTimings: Object.fromEntries(blockTimings),
       timings: {
         setupMs, mediaMs, resourceWaitMs, paginationMs, finalizeMs,
         totalMs: performance.now() - totalStartedAt

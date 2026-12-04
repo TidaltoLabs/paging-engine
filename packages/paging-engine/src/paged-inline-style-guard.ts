@@ -50,10 +50,8 @@ export function restoreStashedInlineStyles(root: ParentNode) {
   )) {
     const stashed = element.getAttribute(INLINE_STYLE_STASH_ATTRIBUTE);
     element.removeAttribute(INLINE_STYLE_STASH_ATTRIBUTE);
-    if (stashed !== null) {
-      element.setAttribute("style", stashed);
-      restored += 1;
-    }
+    element.setAttribute("style", stashed!);
+    restored += 1;
   }
   return restored;
 }
@@ -79,7 +77,7 @@ export function stashInlineStylesForPaged(root: ParentNode) {
     }
     element.setAttribute(
       INLINE_STYLE_STASH_ATTRIBUTE,
-      element.getAttribute("style") ?? ""
+      element.getAttribute("style")!
     );
     element.removeAttribute("style");
     stashed += 1;
@@ -112,12 +110,12 @@ class InlineStyleVisibilityHandler extends Handler {
 }
 
 const handlerRegistration = globalThis as typeof globalThis & {
-  __morphDocInlineStyleGuardRegistered?: boolean;
+  __tidaltoPagingInlineStyleGuardRegistered?: boolean;
 };
 
-if (!handlerRegistration.__morphDocInlineStyleGuardRegistered) {
+if (!handlerRegistration.__tidaltoPagingInlineStyleGuardRegistered) {
   registerHandlers(InlineStyleVisibilityHandler);
-  handlerRegistration.__morphDocInlineStyleGuardRegistered = true;
+  handlerRegistration.__tidaltoPagingInlineStyleGuardRegistered = true;
 }
 
 export { InlineStyleVisibilityHandler };

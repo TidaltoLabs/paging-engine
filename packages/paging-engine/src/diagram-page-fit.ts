@@ -24,19 +24,6 @@ export interface MediaLayoutItem {
   finalize?: (() => MediaVisual | undefined) | undefined;
 }
 
-export interface DiagramFitOptions {
-  containerSelector: string;
-  diagramSelector?: string;
-  resolvePageContent?: (
-    container: HTMLElement,
-    pageContent: DiagramDimensions
-  ) => DiagramDimensions;
-  onFit?: (
-    container: HTMLElement,
-    fit: DiagramPageFit
-  ) => void;
-}
-
 const PAGE_FIT_EPSILON_PX = 1;
 
 function parsePixelValue(value: string) {
@@ -106,15 +93,14 @@ export function getPrecedingMediaTitleHeight(
     total += title.getBoundingClientRect().height;
     previousBottomMargin = parsePixelValue(style.marginBottom);
   }
-  return total + (previousBottomMargin ?? 0);
+  return total + previousBottomMargin!;
 }
 
 /**
  * 在元素之后插入零高度的分页标记。
  *
  * 注意：标记上的内联 `break-before` 不会被 Paged.js 识别，对分页没有作用；缩放到整页的
- * 媒体块靠“撑满一页后自然溢出”把后续内容推到下一页。改用 `forceBreakAfter` 的评估结论见
- * 下面 `fitDiagramsToPage` 中的说明。
+ * 媒体块靠撑满一页后自然溢出把后续内容推到下一页。
  */
 export function ensurePageBreakAfter(element: HTMLElement) {
   const existingMarker = element.nextElementSibling;
@@ -167,10 +153,8 @@ export function parseSvgViewBox(
 function parseSvgDimensions(
   svg: SVGSVGElement
 ): DiagramDimensions | undefined {
-  const width = Number.parseFloat(svg.getAttribute("width") ?? "");
-  const height = Number.parseFloat(
-    svg.getAttribute("height") ?? ""
-  );
+  const width = Number.parseFloat(String(svg.getAttribute("width")));
+  const height = Number.parseFloat(String(svg.getAttribute("height")));
   if (
     !Number.isFinite(width) ||
     !Number.isFinite(height) ||
@@ -321,35 +305,4 @@ export function fitMediaBlock(
     sizingElement.style.removeProperty("aspect-ratio");
   }
   return { ...fit, scaled: true };
-}
-
-export function fitDiagramsToPage(
-  root: ParentNode,
-  config: PageConfig,
-  options: DiagramFitOptions
-) {
-  const pageContent = getPageContentDimensions(config);
-  const containers = Array.from(
-    root.querySelectorAll<HTMLElement>(options.containerSelector)
-  );
-
-  for (const container of containers) {
-    const visual = container.querySelector<MediaVisual>(
-      options.diagramSelector ?? "svg"
-    );
-    if (!visual) {
-      continue;
-    }
-    const resolvedPageContent =
-      options.resolvePageContent?.(container, pageContent) ??
-      pageContent;
-    const fit = fitMediaBlock(
-      { visual, container },
-      resolvedPageContent,
-      !options.resolvePageContent
-    );
-    if (fit) {
-      options.onFit?.(container, fit);
-    }
-  }
 }

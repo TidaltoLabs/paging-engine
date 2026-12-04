@@ -5,13 +5,9 @@ const LINE_GROUP_CLASS = "md-code-line-group";
 const LINE_CLASS = "md-code-line";
 const LINE_INDENT_CLASS = "md-code-line-indent";
 
-function splitNodeIntoLines(node: Node): Node[][] {
-  const documentRef = node.ownerDocument;
-  if (!documentRef) {
-    throw new Error("代码块分页节点缺少 ownerDocument");
-  }
+function splitNodeIntoLines(documentRef: Document, node: Node): Node[][] {
   if (node.nodeType === node.TEXT_NODE) {
-    return (node.textContent ?? "").split("\n").map((text) => [
+    return (node as Text).data.split("\n").map((text) => [
       documentRef.createTextNode(text)
     ]);
   }
@@ -21,7 +17,7 @@ function splitNodeIntoLines(node: Node): Node[][] {
   }
 
   const lineChildren = splitNodesIntoLines(
-    Array.from(node.childNodes)
+    documentRef, Array.from(node.childNodes)
   );
   return lineChildren.map((children) => {
     const clone = node.cloneNode(false) as Element;
@@ -30,12 +26,12 @@ function splitNodeIntoLines(node: Node): Node[][] {
   });
 }
 
-function splitNodesIntoLines(nodes: Node[]): Node[][] {
+function splitNodesIntoLines(documentRef: Document, nodes: Node[]): Node[][] {
   const lines: Node[][] = [[]];
 
   for (const node of nodes) {
-    const nodeLines = splitNodeIntoLines(node);
-    lines.at(-1)?.push(...(nodeLines[0] ?? []));
+    const nodeLines = splitNodeIntoLines(documentRef, node);
+    lines.at(-1)!.push(...nodeLines[0]!);
     for (const line of nodeLines.slice(1)) {
       lines.push([...line]);
     }
@@ -45,7 +41,7 @@ function splitNodesIntoLines(nodes: Node[]): Node[][] {
 }
 
 function lineHasContent(nodes: Node[]) {
-  return nodes.some((node) => (node.textContent ?? "").length > 0);
+  return nodes.some((node) => Boolean(node.textContent));
 }
 
 function stabilizeLeadingWhitespace(
@@ -56,10 +52,11 @@ function stabilizeLeadingWhitespace(
   let index = 0;
   for (; index < nodes.length; index += 1) {
     const node = nodes[index];
-    if (!node || node.nodeType !== node.TEXT_NODE) {
+    if (node!.nodeType !== node!.TEXT_NODE) {
       break;
     }
-    const value = node.textContent ?? "";
+    const text = node as Text;
+    const value = text.data;
     const match = value.match(/^[\t ]+/u);
     if (!match) {
       if (value.length === 0) {
@@ -70,7 +67,7 @@ function stabilizeLeadingWhitespace(
     indent += match[0];
     const remainder = value.slice(match[0].length);
     if (remainder) {
-      node.textContent = remainder;
+      text.data = remainder;
       break;
     }
   }
@@ -93,7 +90,7 @@ function stabilizeLeadingWhitespace(
     ...nodes.slice(index).filter(
       (node) =>
         node.nodeType !== node.TEXT_NODE ||
-        (node.textContent ?? "").length > 0
+        (node as Text).data.length > 0
     )
   ];
 }
@@ -114,7 +111,7 @@ function createLineGroups(
 
     for (
       let offset = 0;
-      offset < groupSize && lineIndex < lines.length;
+      offset < groupSize;
       offset += 1, lineIndex += 1
     ) {
       const line = documentRef.createElement("span");
@@ -122,7 +119,7 @@ function createLineGroups(
       line.append(
         ...stabilizeLeadingWhitespace(
           documentRef,
-          lines[lineIndex] ?? []
+          lines[lineIndex]!
         )
       );
       group.append(line);
@@ -149,13 +146,12 @@ export function prepareCodeBlockPagination(root: ParentNode) {
       continue;
     }
 
-    const sourceEndsWithNewline =
-      code.textContent?.endsWith("\n") ?? false;
-    const lines = splitNodesIntoLines(Array.from(code.childNodes));
+    const sourceEndsWithNewline = code.textContent!.endsWith("\n");
+    const lines = splitNodesIntoLines(code.ownerDocument, Array.from(code.childNodes));
     if (
       sourceEndsWithNewline &&
       lines.length > 1 &&
-      !lineHasContent(lines.at(-1) ?? [])
+      !lineHasContent(lines.at(-1)!)
     ) {
       lines.pop();
     }

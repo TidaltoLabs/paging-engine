@@ -107,7 +107,7 @@ function resolveHeaderContent(
   template: string,
   payload: Pick<PageDocument, "fileName" | "metadata">
 ) {
-  const values: Record<string, string> = {
+  const values = {
     title: payload.metadata?.title ?? "",
     author: payload.metadata?.author ?? "",
     filename: payload.fileName ?? ""
@@ -115,7 +115,7 @@ function resolveHeaderContent(
 
   return template.replace(
     /\$\{(title|author|filename)\}/g,
-    (_, name: string) => values[name] ?? ""
+    (_, name: keyof typeof values) => values[name]
   );
 }
 
@@ -240,9 +240,7 @@ function buildFooterCss(config: PageConfig) {
       marginBox(
         "bottom",
         alignment,
-        alignment === config.footer.alignment
-          ? cssString("")
-          : cssString(""),
+        cssString(""),
         options
       )
     )

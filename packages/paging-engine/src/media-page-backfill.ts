@@ -1,7 +1,5 @@
 import { getPrecedingHeadingChain, type MediaLayoutItem } from "./diagram-page-fit.js";
 
-export type MediaBackfillKind = "image" | "mermaid" | "echarts";
-
 export interface MediaBackfillGeometry {
   remainingHeight: number;
   fixedHeight: number;
@@ -18,11 +16,6 @@ export interface MediaBackfillOptions {
   safetyGapPx?: number;
 }
 
-const MEDIA_BLOCK_SELECTOR = [
-  ".md-document-image-block",
-  ".mermaid:not(.mermaid-error)",
-  ".md-echarts:not(.md-echarts-error)"
-].join(", ");
 const DEFAULT_MINIMUM_SCALE = 0.88;
 const DEFAULT_SAFETY_GAP_PX = 2;
 const SCALE_EPSILON = 0.001;
@@ -32,52 +25,10 @@ function finitePositive(value: string | undefined) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-function getMediaKind(block: Element): MediaBackfillKind | undefined {
-  if (block.classList.contains("md-document-image-block")) {
-    return "image";
-  }
-  if (block.classList.contains("mermaid")) {
-    return "mermaid";
-  }
-  if (block.classList.contains("md-echarts")) {
-    return "echarts";
-  }
-  return undefined;
-}
-
-function getMediaVisual(
-  block: Element,
-  kind: MediaBackfillKind
-): HTMLElement | SVGSVGElement | undefined {
-  if (kind === "image") {
-    return (
-      block.querySelector<HTMLImageElement>("img.md-document-image") ??
-      undefined
-    );
-  }
-  if (kind === "echarts") {
-    return (
-      block.querySelector<HTMLElement>(".md-echarts-host") ??
-      undefined
-    );
-  }
-  return (
-    block.querySelector<SVGSVGElement>("svg") ??
-    block.querySelector<HTMLImageElement>("img") ??
-    undefined
-  );
-}
-
 function getBackfillVisual(block: HTMLElement) {
-  const measured = block.querySelector<HTMLElement | SVGSVGElement>(
+  return block.querySelector<HTMLElement | SVGSVGElement>(
     "[data-media-backfill-host], [data-media-backfill-visual]"
   );
-  if (measured) {
-    return measured;
-  }
-  // 兼容独立调用历史回填 API 时传入的旧媒体标记。
-  const kind = getMediaKind(block);
-  return kind ? getMediaVisual(block, kind) : undefined;
 }
 
 /** 把测量对象标记到 DOM，Paged.js 克隆媒体后仍能定位同一视觉节点。 */
@@ -210,36 +161,6 @@ export function calculateMediaBackfillScale(
     return undefined;
   }
   return scale;
-}
-
-export function prepareMediaBackfillBlocks(root: ParentNode) {
-  const blocks = Array.from(
-    root.querySelectorAll<HTMLElement>(MEDIA_BLOCK_SELECTOR)
-  );
-  let prepared = 0;
-
-  for (const [index, block] of blocks.entries()) {
-    const kind = getMediaKind(block);
-    const visual = kind ? getMediaVisual(block, kind) : undefined;
-    const rect = visual?.getBoundingClientRect();
-    if (
-      !kind ||
-      !visual ||
-      !rect ||
-      rect.width <= 0 ||
-      rect.height <= 0
-    ) {
-      continue;
-    }
-
-    block.dataset.mediaBackfillId = `media-${index + 1}`;
-    block.dataset.mediaBackfillKind = kind;
-    block.dataset.mediaBaselineWidth = String(rect.width);
-    block.dataset.mediaBaselineHeight = String(rect.height);
-    prepared += 1;
-  }
-
-  return prepared;
 }
 
 export function getMediaBackfillIdsInDocumentOrder(
@@ -400,9 +321,7 @@ export function applyMediaBackfillCandidates(
 
     const inner = visual.querySelector<SVGSVGElement | HTMLImageElement>(
       "[data-media-backfill-visual]"
-    ) ?? (getMediaKind(block) === "echarts"
-      ? visual.querySelector<SVGSVGElement | HTMLImageElement>("svg, img.md-echarts-png-image")
-      : null);
+    );
     if (inner) {
       setVisualSize(inner, width, height);
       visual.style.removeProperty("aspect-ratio");

@@ -69,7 +69,7 @@ export function createMermaidContentBlock(
             for (const [index, node] of nodes.entries()) {
               signal.throwIfAborted();
               try {
-                const result = await mermaid.render(`mermaid-paged-document-${++mermaidSequence}`, node.textContent ?? "");
+                const result = await mermaid.render(`mermaid-paged-document-${++mermaidSequence}`, node.textContent!);
                 signal.throwIfAborted();
                 node.innerHTML = result.svg;
                 result.bindFunctions?.(node);

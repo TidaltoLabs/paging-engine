@@ -6,6 +6,7 @@ import {
   HEADING_IDENTITY_ATTRIBUTE,
   STRANDED_HEADING_INVARIANT_ID,
   createStrandedHeadingInvariant,
+  isRenderedElementVisible,
   forceStrandedHeadingsToNextPage,
   stampHeadingIdentities,
   strandedPagedHeadingIds
@@ -22,11 +23,25 @@ function heading(level: number, id: string, text = id) {
 function pageHtml(...blocks: string[]) {
   return (
     '<div class="pagedjs_page"><div class="pagedjs_area">' +
-    '<div class="pagedjs_page_content"><div><article>' +
+    '<div class="pagedjs_page_content"><div><article data-paging-document>' +
     blocks.join("") +
     "</article></div></div></div></div>"
   );
 }
+
+it("任意文档根节点可触发标题守卫，忽略无布局盒和缺少正文区域的页面", () => {
+  const root = render(
+    '<div class="pagedjs_page"><div class="pagedjs_area"><section data-paging-document><p>正文</p>' +
+      heading(2, "last") + '</section></div></div>',
+    '<div class="pagedjs_page"><div class="pagedjs_area"></div></div>',
+    '<div class="pagedjs_page"></div>',
+    pageHtml("<p>下一页正文</p>")
+  );
+  const hidden = document.createElement("p");
+  Object.defineProperty(hidden, "getClientRects", { value: () => [] });
+  expect(isRenderedElementVisible(hidden)).toBe(false);
+  expect(strandedPagedHeadingIds(root, visible)).toEqual(["last"]);
+});
 
 function render(...pages: string[]) {
   const root = document.createElement("div");

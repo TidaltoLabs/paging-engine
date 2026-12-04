@@ -72,7 +72,7 @@ function applyColumnWidthWeights(
   weights: readonly number[]
 ) {
   for (const [index, column] of columns.entries()) {
-    column.style.width = `${Math.max(0, weights[index] ?? 0)}px`;
+    column.style.width = `${Math.max(0, weights[index]!)}px`;
   }
 }
 
@@ -87,9 +87,7 @@ function applyCellWidthTracks(
       const width = widths
         .slice(columnIndex, columnIndex + span)
         .reduce((sum, value) => sum + value, 0);
-      if (width > 0) {
-        cell.style.width = `${width}px`;
-      }
+      cell.style.width = `${width}px`;
       columnIndex += span;
     }
   }
@@ -157,8 +155,7 @@ export function stabilizePagedTableColumns(
       fit?.mode === "scaled"
         ? scaleColumnWidthsToFit(measuredWidths, fit.availableWidth)
         : measuredWidths;
-    const total = widths.reduce((sum, value) => sum + value, 0);
-    if (widths.length === 0 || total <= 0) {
+    if (widths.length === 0) {
       continue;
     }
     const colgroup = table.ownerDocument.createElement("colgroup");
@@ -176,10 +173,7 @@ export function stabilizePagedTableColumns(
     applyColumnWidthWeights(columns, weights);
     for (let iteration = 0; iteration < 3; iteration += 1) {
       const measured = measuredColumnWidths(table);
-      if (
-        measured.length !== widths.length ||
-        measured.some((width) => width <= 0)
-      ) {
+      if (measured.length !== widths.length) {
         break;
       }
       weights = weights.map(
@@ -241,7 +235,7 @@ export function duplicatedPagedTableRowIds(rendered: ParentNode) {
     if (!id || !isVisiblePagedRow(row)) {
       continue;
     }
-    const text = (row.textContent ?? "").replace(/\s+/g, " ").trim();
+    const text = row.textContent!.replace(/\s+/g, " ").trim();
     textsById.set(id, [...(textsById.get(id) ?? []), text]);
   }
   return Array.from(textsById)
@@ -393,7 +387,7 @@ export function restorePagedTableColumns(
     renderedGroups.length === sourceGroups.length &&
     renderedGroups.every(
       (group, index) =>
-        group.children.length === sourceGroups[index]?.children.length
+        group.children.length === sourceGroups[index]!.children.length
     );
   if (!matchingStructure) {
     for (const group of renderedGroups) {
@@ -553,12 +547,12 @@ class RepeatTableHeadersHandler extends Handler {
 }
 
 const handlerRegistration = globalThis as typeof globalThis & {
-  __morphDocTableHandlerRegistered?: boolean;
+  __tidaltoPagingTableHandlerRegistered?: boolean;
 };
 
-if (!handlerRegistration.__morphDocTableHandlerRegistered) {
+if (!handlerRegistration.__tidaltoPagingTableHandlerRegistered) {
   registerHandlers(RepeatTableHeadersHandler);
-  handlerRegistration.__morphDocTableHandlerRegistered = true;
+  handlerRegistration.__tidaltoPagingTableHandlerRegistered = true;
 }
 
 export { RepeatTableHeadersHandler };

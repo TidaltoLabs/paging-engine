@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: 核对标签、验收并验证 npm 压缩包
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: 核对注释标签、包版本和 CHANGELOG
+        run: |
+          test "$(git cat-file -t "$GITHUB_REF")" = tag
+          git merge-base --is-ancestor "HEAD" origin/main
+          mkdir -p "$RUNNER_TEMP/paging-release"
+          node --input-type=module -e 'import { writeReleaseNotes } from "./.github/scripts/release-check.mjs"; writeReleaseNotes(process.argv[1], process.argv[2]);' \
+            "$GITHUB_REF_NAME" "$RUNNER_TEMP/paging-release/release-notes.md"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run check
+      - name: 打包并验证独立 npm 消费项目
+        run: pnpm run pack:verify "$RUNNER_TEMP/paging-release"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paging-engine-${{ github.ref_name }}
+          path: ${{ runner.temp }}/paging-release/
+          if-no-files-found: error
+
+  github-release:
+    name: 发布 GitHub Release
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: paging-engine-${{ github.ref_name }}
+          path: release
+      - name: 发布经验证的产物与 CHANGELOG 正文
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Paging Engine $GITHUB_REF_NAME" --notes-file release/release-notes.md \
+            release/*.tgz release/SHA512SUMS.txt

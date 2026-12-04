@@ -85,6 +85,14 @@ pnpm run check
 
 Linux 需要浏览器系统依赖时，使用 `pnpm exec playwright install --with-deps chromium`。CI 在分支推送和 Pull Request 上检查构建、类型、单元测试及 Chromium。
 
+`pnpm run test:coverage` 合并 Node.js 单测和真实 Chromium 的 V8 数据。四个包下的可执行源码逐文件检查语句、分支、函数和行覆盖率，四项阈值均为 100%。
+
+## 发布
+
+四个 npm 包使用同一个版本号。在 CHANGELOG 增加对应的首个正式版本段，并用 `pnpm run pack:verify <目录>` 验证从发布压缩包安装的公开入口。主分支验收通过后，推送 `vX.Y.Z` 注释标签触发 Release 工作流。工作流重新跑完整验证，从 CHANGELOG 提取正文，并发布四个压缩包和 SHA-512 校验清单。
+
+npm 首次发布使用 Release 已验证的压缩包。先发布 `@tidaltolabs/paging-engine`，再发布 Markdown 适配和两个图表扩展，各包的公开版本与标签对齐。
+
 MorphDoc 从 `submodules/paging-engine` 检出源码进行联调。正式构建使用锁文件解析的 npm 包。独立仓库可单独克隆并运行上述验证。
 
 项目采用 Apache-2.0 许可。来源和署名见 [NOTICE](NOTICE)。

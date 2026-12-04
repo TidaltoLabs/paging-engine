@@ -14,6 +14,16 @@ import { stabilizePagedTableColumns } from "../src/paged-table-handler.js";
 const sum = (values: readonly number[]) =>
   values.reduce((total, value) => total + value, 0);
 
+it("没有默认窗口的独立文档按零内边距测量", () => {
+  const detached = document.implementation.createHTMLDocument();
+  Object.defineProperty(detached, "defaultView", { value: null });
+  const parent = detached.createElement("div");
+  const table = detached.createElement("table");
+  Object.defineProperty(parent, "clientWidth", { value: 180 });
+  parent.append(table);
+  expect(browserTableFitMeasurements.availableWidth(table)).toBe(180);
+});
+
 function rect(left: number, top: number, width: number, height: number) {
   return {
     left,

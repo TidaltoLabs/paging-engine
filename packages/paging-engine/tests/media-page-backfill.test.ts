@@ -6,8 +6,33 @@ import {
   calculateMediaBackfillScale,
   findMediaBackfillCandidates,
   getMediaBackfillIdsInDocumentOrder,
-  prepareMediaBackfillBlocks
+  prepareRegisteredMediaBackfillBlocks
 } from "../src/media-page-backfill.js";
+
+it("忽略缺少正文容器、缺少尺寸以及无效回填比例的片段", () => {
+  const root = document.createElement("section");
+  root.innerHTML = '<div class="pagedjs_page"></div><div class="pagedjs_page">' +
+    '<div class="pagedjs_page_content"><figure data-media-backfill-id=""><img data-media-backfill-visual></figure></div></div>';
+  expect(findMediaBackfillCandidates(root)).toEqual([]);
+  const first = root.firstElementChild!;
+  first.innerHTML = '<div class="pagedjs_page_content"></div>';
+  expect(findMediaBackfillCandidates(root)).toEqual([]);
+  expect(getMediaBackfillIdsInDocumentOrder(root)).toEqual([]);
+  expect(applyMediaBackfillCandidates(root, [{ id: "missing", scale: 0.9 }])).toBe(0);
+
+  const figure = root.querySelector("figure")!;
+  figure.dataset.mediaBackfillId = "known";
+  figure.dataset.mediaBaselineWidth = "NaN";
+  expect(applyMediaBackfillCandidates(root, [{ id: "known", scale: 0.9 }])).toBe(0);
+  figure.dataset.mediaBaselineWidth = "100";
+  figure.dataset.mediaBaselineHeight = "200";
+  for (const scale of [Infinity, 0, 1.1]) {
+    expect(applyMediaBackfillCandidates(root, [{ id: "known", scale }])).toBe(0);
+  }
+  expect(calculateMediaBackfillScale({
+    remainingHeight: 0, fixedHeight: 0, baselineVisualHeight: 100
+  })).toBeUndefined();
+});
 import { getPrecedingMediaTitleHeight } from "../src/diagram-page-fit.js";
 
 function rect(width: number, height: number) {
@@ -89,15 +114,15 @@ describe("媒体分页空白回填", () => {
     const root = document.createElement("div");
     root.innerHTML = `
       <figure class="md-document-image-block">
-        <img class="md-document-image">
+        <img class="md-document-image" data-media-backfill-visual>
         <figcaption>标题</figcaption>
       </figure>
     `;
     const image = root.querySelector("img")!;
     image.getBoundingClientRect = () => rect(640, 480);
 
-    expect(prepareMediaBackfillBlocks(root)).toBe(1);
     const figure = root.querySelector<HTMLElement>("figure")!;
+    prepareRegisteredMediaBackfillBlocks([{ extensionId: "image", item: { container: figure, visual: image } }]);
     expect(figure.dataset.mediaBackfillKind).toBe("image");
     expect(figure.dataset.mediaBaselineWidth).toBe("640");
     expect(figure.dataset.mediaBaselineHeight).toBe("480");
@@ -137,7 +162,7 @@ describe("媒体分页空白回填", () => {
             data-media-baseline-width="600"
             data-media-baseline-height="400"
           >
-            <img class="md-document-image">
+            <img class="md-document-image" data-media-backfill-visual>
           </figure>
         </div>
       </div>
@@ -186,7 +211,7 @@ describe("媒体分页空白回填", () => {
             data-media-baseline-width="600"
             data-media-baseline-height="400"
           >
-            <img class="md-document-image">
+            <img class="md-document-image" data-media-backfill-visual>
           </figure>
         </div>
       </div>
@@ -232,7 +257,7 @@ describe("媒体分页空白回填", () => {
             data-media-baseline-width="600"
             data-media-baseline-height="400"
           >
-            <img class="md-document-image">
+            <img class="md-document-image" data-media-backfill-visual>
           </figure>
         </div>
       </div>
@@ -290,7 +315,7 @@ describe("媒体分页空白回填", () => {
             data-media-baseline-width="600"
             data-media-baseline-height="400"
           >
-            <img class="md-document-image">
+            <img class="md-document-image" data-media-backfill-visual>
           </figure>
         </div>
       </div>
@@ -319,7 +344,7 @@ describe("媒体分页空白回填", () => {
         data-media-baseline-width="800"
         data-media-baseline-height="600"
       >
-        <img class="md-document-image">
+        <img class="md-document-image" data-media-backfill-visual>
       </figure>
       <figure
         class="md-echarts"
@@ -328,7 +353,7 @@ describe("媒体分页空白回填", () => {
         data-media-baseline-width="700"
         data-media-baseline-height="500"
       >
-        <div class="md-echarts-host"><svg></svg></div>
+        <div class="md-echarts-host" data-media-backfill-host><svg data-media-backfill-visual></svg></div>
       </figure>
       <div
         class="mermaid"
@@ -337,7 +362,7 @@ describe("媒体分页空白回填", () => {
         data-media-baseline-width="600"
         data-media-baseline-height="400"
       >
-        <svg></svg>
+        <svg data-media-backfill-visual></svg>
       </div>
     `;
 

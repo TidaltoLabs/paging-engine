@@ -3,6 +3,18 @@
 import { describe, expect, it } from "vitest";
 import { prepareCodeBlockPagination } from "../src/code-block-pagination.js";
 
+it("保留注释，展开制表符并归并多组代码行", () => {
+  const root = document.createElement("main");
+  root.innerHTML = '<pre class="md-fences">原始围栏</pre><pre class="md-fences"><code></code></pre>';
+  const code = root.querySelector("code")!;
+  code.append(" ", "\tx\n\t\n", document.createComment("保留"), "三\n四\n五\n六\n七");
+  prepareCodeBlockPagination(root);
+  expect(root.querySelector("pre")?.textContent).toBe("原始围栏");
+  expect(root.querySelector("[data-code-indent-columns]")?.getAttribute("data-code-indent-columns")).toBe("4");
+  expect(root.querySelector("[data-code-pagination-position=middle]")).toBeTruthy();
+  expect(root.innerHTML).toContain("<!--保留-->");
+});
+
 function createRoot(codeHtml: string) {
   const root = document.createElement("article");
   root.innerHTML = `<pre class="md-fences"><code>${codeHtml}</code></pre>`;

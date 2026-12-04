@@ -76,11 +76,8 @@ export function classifyPagedPages(
       payload.config.footer.startFrom
   );
 
-  for (const state of sequence.pages) {
-    const page = pageElements[state.physicalPageIndex];
-    if (!page) {
-      continue;
-    }
+  for (const [index, page] of pageElements.entries()) {
+    const state = sequence.pages[index]!;
     page.dataset.pageKind = state.kind;
     page.dataset.physicalPageIndex = String(state.physicalPageIndex);
     if (state.bodyPageIndex === undefined) {

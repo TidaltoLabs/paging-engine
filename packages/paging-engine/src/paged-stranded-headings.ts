@@ -85,7 +85,7 @@ function hasVisibleContent(
     return false;
   }
   return (
-    (element.textContent ?? "").trim().length > 0 ||
+    element.textContent!.trim().length > 0 ||
     element.matches(MEDIA_SELECTOR) ||
     element.querySelector(MEDIA_SELECTOR) !== null
   );
@@ -97,9 +97,7 @@ function pageFlowChildren(page: Element) {
   if (!area) {
     return [];
   }
-  const root =
-    area.querySelector("article") ??
-    area.querySelector(".pagedjs_page_content > div");
+  const root = area.querySelector("[data-paging-document]");
   return root ? Array.from(root.children) : [];
 }
 
