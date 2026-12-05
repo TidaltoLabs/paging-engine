@@ -37,7 +37,7 @@ export interface PageConfig {
   footer: PageDecorationStyle & {
     alignment: "left" | "center" | "right" | "outer";
     format: "page" | "page-total" | "chinese-page-total" | "dash-page" | "official-page" | "custom";
-    template?: string;
+    template?: string | undefined;
     startFrom: number;
   };
   print: { pageBreakBeforeH1: boolean };

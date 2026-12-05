@@ -213,7 +213,11 @@ describe("分页运行时故障恢复", () => {
   it("测量用途可保留源表格列宽，并继续处理收不到完整表格行的文档", async () => {
     const wantedCss = ".measurement-only { color: red; }";
     const media = vi.spyOn(registry, "collectMedia").mockImplementationOnce(async () => {
-      expect(document.querySelector("style[data-paged-measurement-style]")?.textContent).toContain(wantedCss);
+      const css = document.querySelector("style[data-paged-measurement-style]")?.textContent;
+      expect(css).toContain(wantedCss);
+      expect(css).toContain("#document table");
+      expect(css).toContain("#output {");
+      expect(css).toContain(".extra { visibility: visible; }");
       return [];
     });
     vi.spyOn(invariants, "enforcePaginationInvariants").mockResolvedValueOnce({
@@ -221,7 +225,9 @@ describe("分页运行时故障恢复", () => {
       unresolved: [{ id: "test", title: "内容守恒失败", severity: "error", violations: ["缺少正文"] }]
     });
     await expect(runtime.render(article("<table><tbody><tr><td>内容</td></tr></tbody></table>"), {
-      fitTablesToPageWidth: false, allowIncompleteTableGeometry: true, measurementStyles: wantedCss
+      fitTablesToPageWidth: false, allowIncompleteTableGeometry: true, measurementStyles: wantedCss,
+      documentSelector: "#document", outputSelector: "#output",
+      baseStyles: ".extra { visibility: visible; }"
     })).resolves.toMatchObject({ pageCount: 1 });
     expect(media).toHaveBeenCalledOnce();
   });

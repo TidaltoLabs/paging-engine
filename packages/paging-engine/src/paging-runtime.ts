@@ -35,6 +35,9 @@ export interface PagingOptions {
   target?: PagingTarget;
   styles?: string;
   measurementStyles?: string;
+  documentSelector?: string;
+  outputSelector?: string;
+  baseStyles?: string;
   fitTablesToPageWidth?: boolean;
   allowIncompleteTableGeometry?: boolean;
   blockConfiguration?: Readonly<Record<string, unknown>>;
@@ -119,20 +122,35 @@ function stylesheet(
   };
 }
 
+function createDocumentStyles(options: PagingOptions) {
+  const documentSelector = options.documentSelector ?? "[data-paging-document]";
+  const outputSelector = options.outputSelector ?? "[data-paging-output]";
+  const scope = (css: string) => css
+    .replaceAll("[data-paging-document]", () => documentSelector)
+    .replaceAll("[data-paging-output]", () => outputSelector);
+  return {
+    base: scope(documentBaseCss) + (options.baseStyles ?? ""),
+    interaction: scope(documentInteractionCss),
+    geometry: scope(documentGeometryCss),
+    documentSelector
+  };
+}
+
 function mountMeasurementContainer(
   documentRef: Document,
   content: DocumentFragment,
   config: PageConfig,
-  css: string
+  css: string,
+  styles: ReturnType<typeof createDocumentStyles>
 ) {
   const pageContent = getPageContentDimensions(config);
   const style = documentRef.createElement("style");
   style.dataset.pagedMeasurementStyle = "true";
   style.textContent = [
-    documentBaseCss,
+    styles.base,
     css,
-    documentInteractionCss,
-    documentGeometryCss
+    styles.interaction,
+    styles.geometry
   ].join("\n");
 
   const host = documentRef.createElement("div");
@@ -208,6 +226,9 @@ function createPagedRenderIdentity(
   return JSON.stringify({
     payload, styles: options.styles, blockConfiguration: options.blockConfiguration, registryRevision,
     measurementStyles: options.measurementStyles,
+    documentSelector: options.documentSelector,
+    outputSelector: options.outputSelector,
+    baseStyles: options.baseStyles,
     fitTablesToPageWidth: options.fitTablesToPageWidth,
     allowIncompleteTableGeometry: options.allowIncompleteTableGeometry,
     root: createNodeSignature(root.cloneNode(false))
@@ -461,6 +482,7 @@ export class PagedDocumentRuntime {
     const documentRef = this.root.ownerDocument;
     const target = options.target ?? "preview";
     const css = options.styles ?? "";
+    const styles = createDocumentStyles(options);
     const dimensions = getPageContentDimensions(payload.config);
     if (dimensions.width <= 0 || dimensions.height <= 0) {
       throw new RangeError("页边距之和必须小于纸张的宽度和高度");
@@ -539,7 +561,7 @@ export class PagedDocumentRuntime {
     if (this.contentBlocks.hasBlocks(content) ||
         content.querySelector("table, [data-semantic-region='cover'], p.md-inline-code-paragraph")) {
       const measurement = mountMeasurementContainer(
-        documentRef, content, payload.config, options.measurementStyles ?? css
+        documentRef, content, payload.config, options.measurementStyles ?? css, styles
       );
       try {
         await documentRef.fonts.ready;
@@ -570,21 +592,21 @@ export class PagedDocumentRuntime {
 
     const paginationStartedAt = performance.now();
     const stylesheets = [
-      stylesheet(documentRef, documentBaseCss, "document-base"),
+      stylesheet(documentRef, styles.base, "document-base"),
       stylesheet(documentRef, css, "document-styles"),
       stylesheet(
         documentRef,
-        documentInteractionCss,
+        styles.interaction,
         "document-interaction"
       ),
       stylesheet(
         documentRef,
-        documentGeometryCss,
+        styles.geometry,
         "document-geometry"
       ),
       stylesheet(
         documentRef,
-        buildPagedMediaCss(payload.config, payload),
+        buildPagedMediaCss(payload.config, payload, styles.documentSelector),
         "paged-media"
       ),
       // 分页意图到 Paged.js 可识别规则的映射（见 paged-break-control.ts）
