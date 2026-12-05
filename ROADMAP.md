@@ -16,7 +16,7 @@ updated: 2026-12-05
 | 里程碑 | 版本 | 目标 | 状态 | 依赖 |
 | --- | --- | --- | --- | --- |
 | [[M01-portable-pagination]] | `0.1.z` | 独立 DOM 分页与图表适配 | 独立验收通过 | 已有公开 GitHub 压缩包与独立 CI |
-| [[M02-morphdoc-layout-compatibility]] | `0.2.z` | 使用独立分页包保持 MorphDoc 版面 | 宿主对照通过，待正式接入 | M01 独立验收与 MorphDoc v0.6.8 对照样例 |
+| [[M02-morphdoc-layout-compatibility]] | `0.2.z` | 使用独立分页包保持 MorphDoc 版面 | 宿主对照通过，统一发版中 | M01 独立验收与 MorphDoc v0.6.8 对照样例 |
 
 ## 二、调研与决策索引
 
