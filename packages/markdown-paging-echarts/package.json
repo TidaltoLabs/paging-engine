@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
@@ -29,6 +29,6 @@
   "name": "@tidaltolabs/markdown-paging-echarts",
   "dependencies": {
     "@tidaltolabs/paging-engine": "workspace:^",
-    "@tidaltolabs/markdown-echarts": "0.4.0"
+    "@tidaltolabs/markdown-echarts": "0.4.2"
   }
 }

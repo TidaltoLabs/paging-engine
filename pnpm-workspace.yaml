@@ -8,4 +8,4 @@ allowBuilds:
 
 # 沿用 MorphDoc 已核验的同一 npm 包版本，其他依赖继续使用默认门禁。
 minimumReleaseAgeExclude:
-  - '@tidaltolabs/markdown-echarts@0.4.0'
+  - '@tidaltolabs/markdown-echarts@0.4.2'
