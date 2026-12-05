@@ -9,6 +9,11 @@ updated: 2026-12-05
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-05
+
+- ECharts 分页适配器固定到正式的 `@tidaltolabs/markdown-echarts@0.5.0`。适配器沿用公开图表块渲染入口，由图表库派生完整的 `ThemeStats`，供 MorphDoc `0.7.0` 的预览、分页和 SVG／PNG 导出使用。
+- 四个分页包统一发行 `0.2.2`。宿主可沿用现有分页与 Markdown 适配接口。
+
 ## [0.2.1] - 2026-12-05
 
 - Markdown 分页图表适配器锁定正式的 `@tidaltolabs/markdown-echarts@0.4.2`，供 MorphDoc `0.6.11` 的分页预览与 SVG／PNG 导出使用。
