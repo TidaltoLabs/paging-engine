@@ -56,4 +56,4 @@ version_range: 0.2.z
 
 ## 九、验收记录
 
-实现后填写实际 Chromium、导出及覆盖率记录。
+分页候选 `95934f1` 的 207 项 Vitest 验证、4 项 Chromium 验证和逐文件四项 100% 覆盖率门禁通过。MorphDoc 用固定压缩包前后对照，七个 Linux 首页截图逐字节一致，PDF 页式和 DOCX 表格结构对照通过。正式 npm 版本、宿主锁文件和远端 PR 仍随三仓统一收口。 [分页候选 CI](https://github.com/TidaltoLabs/paging-engine/actions/runs/47470697002)
