@@ -49,8 +49,8 @@ importers:
   packages/markdown-paging-echarts:
     dependencies:
       '@tidaltolabs/markdown-echarts':
-        specifier: 0.4.0
-        version: 0.4.0(echarts@6.1.0)(markdown-it@14.3.3)
+        specifier: 0.4.2
+        version: 0.4.2(echarts@6.1.0)(markdown-it@14.3.3)
       '@tidaltolabs/paging-engine':
         specifier: workspace:^
         version: link:../paging-engine
@@ -416,8 +416,8 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@tidaltolabs/markdown-echarts@0.4.0':
-    resolution: {integrity: sha512-9W/kKNKWQvmbjqIWBAUUfjYl4Vv1IpuGrAXi/SGJ8Cr/42SMS/ZpoxtJ+dsne1qBYFk2CIglmPb+6AjpWOMJow==}
+  '@tidaltolabs/markdown-echarts@0.4.2':
+    resolution: {integrity: sha512-hJBiXAvoN2cG0lYhskQJRG4oYwYEz078edvhGjXEKZqLZ26lz9BCtGw+4oWALgGRLip1jASd3mEpZYCF20ItMA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1538,7 +1538,7 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@tidaltolabs/markdown-echarts@0.4.0(echarts@6.1.0)(markdown-it@14.3.3)':
+  '@tidaltolabs/markdown-echarts@0.4.2(echarts@6.1.0)(markdown-it@14.3.3)':
     dependencies:
       echarts: 6.1.0
       markdown-it: 14.3.3
