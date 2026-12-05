@@ -1,3 +1,10 @@
+---
+title: Paging Engine 变更记录
+type: changelog
+status: active
+updated: 2026-12-05
+---
+
 # 更新日志
 
 ## [Unreleased]

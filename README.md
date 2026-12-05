@@ -9,13 +9,15 @@
 | `@tidaltolabs/markdown-paging-mermaid` | Mermaid 围栏、Dagre 与 ELK、每文档配置 |
 | `@tidaltolabs/markdown-paging-echarts` | ECharts YAML 围栏、SVG 和静态 PNG，使用 `@tidaltolabs/markdown-echarts` |
 
-安装分页核心和 Markdown 适配：
+当前 `v0.1.0` 的四个已验收压缩包从 GitHub Release 获取。统一 npm 发布完成后，可用以下命令安装：
 
 ```sh
 npm install @tidaltolabs/paging-engine @tidaltolabs/markdown-paging
 ```
 
 需要图表时，再安装上表对应的适配包。
+
+从 [工程文档](docs/README.md) 查看开发规约、路线图、分包契约和验收记录。
 
 ## 分页已有 DOM
 
