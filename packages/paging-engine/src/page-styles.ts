@@ -266,7 +266,8 @@ export function shouldRenderPageNumber(
 
 export function buildPagedMediaCss(
   config: PageConfig,
-  payload: Pick<PageDocument, "fileName" | "metadata">
+  payload: Pick<PageDocument, "fileName" | "metadata">,
+  documentSelector = "[data-paging-document]"
 ) {
   const dimensions = getPaperDimensionsMm(
     config.paper.format,
@@ -282,56 +283,56 @@ ${buildHeaderCss(config, payload)}
 ${buildFooterCss(config)}
 }
 
-[data-paging-document] p,
-[data-paging-document] li {
+${documentSelector} p,
+${documentSelector} li {
   orphans: 3;
   widows: 3;
 }
 
-[data-paging-document] > p.md-inline-code-paragraph {
+${documentSelector} > p.md-inline-code-paragraph {
   orphans: 1;
   widows: 1;
 }
 
-[data-paging-document] li {
+${documentSelector} li {
   text-align-last: left;
 }
 
-[data-paging-document] h1,
-[data-paging-document] h2,
-[data-paging-document] h3,
-[data-paging-document] h4,
-[data-paging-document] h5,
-[data-paging-document] h6 {
+${documentSelector} h1,
+${documentSelector} h2,
+${documentSelector} h3,
+${documentSelector} h4,
+${documentSelector} h5,
+${documentSelector} h6 {
   break-after: avoid;
   break-inside: avoid;
 }
 
-[data-paging-document] thead {
+${documentSelector} thead {
   display: table-header-group;
 }
 
-[data-paging-document] tfoot {
+${documentSelector} tfoot {
   display: table-footer-group;
 }
 
-[data-paging-document] tr,
-[data-paging-document] pre,
-[data-paging-document] blockquote,
-[data-paging-document] [data-content-block-extension] {
+${documentSelector} tr,
+${documentSelector} pre,
+${documentSelector} blockquote,
+${documentSelector} [data-content-block-extension] {
   break-inside: avoid;
 }
 
-[data-paging-document] .md-code-pagination-chunk {
+${documentSelector} .md-code-pagination-chunk {
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
-[data-paging-document] .md-code-pagination-chunk > code {
+${documentSelector} .md-code-pagination-chunk > code {
   display: block;
 }
 
-[data-paging-document] .md-code-pagination-chunk:not(
+${documentSelector} .md-code-pagination-chunk:not(
   [data-code-pagination-position="first"]
 ):not([data-code-pagination-position="only"]) {
   margin-top: 0 !important;
@@ -341,7 +342,7 @@ ${buildFooterCss(config)}
   border-top-right-radius: 0 !important;
 }
 
-[data-paging-document] .md-code-pagination-chunk:not(
+${documentSelector} .md-code-pagination-chunk:not(
   [data-code-pagination-position="last"]
 ):not([data-code-pagination-position="only"]) {
   margin-bottom: 0 !important;
@@ -351,11 +352,11 @@ ${buildFooterCss(config)}
   border-bottom-right-radius: 0 !important;
 }
 
-[data-paging-document] .md-code-line-group {
+${documentSelector} .md-code-line-group {
   display: block;
 }
 
-[data-paging-document] .md-code-line {
+${documentSelector} .md-code-line {
   display: block;
   min-height: 1lh;
   white-space: inherit;
@@ -363,24 +364,24 @@ ${buildFooterCss(config)}
   word-break: inherit;
 }
 
-[data-paging-document] .md-code-line-indent {
+${documentSelector} .md-code-line-indent {
   display: inline-block;
   white-space: pre;
 }
 
-[data-paging-document] table[data-empty-split-table="true"] {
+${documentSelector} table[data-empty-split-table="true"] {
   display: none;
 }
 
-[data-paging-document] img,
-[data-paging-document] svg {
+${documentSelector} img,
+${documentSelector} svg {
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 ${
   config.print.pageBreakBeforeH1
-    ? `[data-paging-document] h1:not(:first-child) {
+    ? `${documentSelector} h1:not(:first-child) {
   break-before: page;
 }`
     : ""

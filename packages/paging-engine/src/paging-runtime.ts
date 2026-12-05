@@ -132,7 +132,7 @@ function createDocumentStyles(options: PagingOptions) {
     base: scope(documentBaseCss) + (options.baseStyles ?? ""),
     interaction: scope(documentInteractionCss),
     geometry: scope(documentGeometryCss),
-    scope
+    documentSelector
   };
 }
 
@@ -606,7 +606,7 @@ export class PagedDocumentRuntime {
       ),
       stylesheet(
         documentRef,
-        styles.scope(buildPagedMediaCss(payload.config, payload)),
+        buildPagedMediaCss(payload.config, payload, styles.documentSelector),
         "paged-media"
       ),
       // 分页意图到 Paged.js 可识别规则的映射（见 paged-break-control.ts）
