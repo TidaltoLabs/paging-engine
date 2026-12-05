@@ -42,6 +42,7 @@ try {
     import { markdownItPaging, createImageContentBlock } from "@tidaltolabs/markdown-paging";
     import { markdownItMermaid, createMermaidContentBlock } from "@tidaltolabs/markdown-paging-mermaid";
     import { markdownItECharts, createEChartsContentBlock } from "@tidaltolabs/markdown-paging-echarts";
+    import { applyThemePreset, deriveThemeStats, resolveTheme } from "@tidaltolabs/markdown-echarts";
 
     assert.equal(createPageConfig().paper.format, "A4");
     assert.equal(typeof PagedDocumentRuntime, "function");
@@ -54,6 +55,14 @@ try {
     const html = parser.render("![说明](logo.png)\\n\\n~~~mermaid\\ngraph LR; A-->B\\n~~~");
     assert.match(html, /md-document-image/);
     assert.match(html, /data-mermaid-pending/);
+    const option = { xAxis: {}, yAxis: {}, series: [{ type: "bar", data: [5] }] };
+    const theme = resolveTheme("aurora-glass").definition;
+    const stats = deriveThemeStats(option);
+    assert.equal(applyThemePreset(option, theme, stats).tooltip.trigger, "axis");
+    const { hasCartesianAxes, hasDualYAxis, hasRightYAxis, preferItemTooltip, ...legacy } = stats;
+    assert.throws(() => applyThemePreset(option, theme, legacy), {
+      name: "TypeError", message: /stats.hasCartesianAxes.*deriveThemeStats/
+    });
   `]);
   console.log("四个 npm 压缩包及其公开入口已通过独立安装验证");
 } finally {
