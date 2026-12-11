@@ -2,12 +2,16 @@
 title: Paging Engine 变更记录
 type: changelog
 status: active
-updated: 2026-12-05
+updated: 2026-12-11
 ---
 
 # 更新日志
 
 ## [Unreleased]
+
+## [0.2.3] - 2026-12-11
+
+- 四个分页包统一切换至 GitHub Actions npm OIDC Trusted Publishing 拓扑发布流水线并完成版本验证。
 
 ## [0.2.2] - 2026-12-05
 
