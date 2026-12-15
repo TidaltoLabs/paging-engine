@@ -6,6 +6,6 @@ allowBuilds:
   es5-ext: false
   esbuild: true
 
-# 沿用 MorphDoc 已核验的同一 npm 包版本，其他依赖继续使用默认门禁。
+# 放行自家 @tidaltolabs/* 生态包的锁步连续发布，其他依赖继续使用默认供应链门禁。
 minimumReleaseAgeExclude:
-  - '@tidaltolabs/markdown-echarts@0.5.0'
+  - '@tidaltolabs/*'

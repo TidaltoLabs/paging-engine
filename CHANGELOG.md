@@ -9,6 +9,11 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+- 四个分页包（`@tidaltolabs/paging-engine`、`@tidaltolabs/markdown-paging`、`@tidaltolabs/markdown-paging-echarts`、`@tidaltolabs/markdown-paging-mermaid`）随 `markdown-kit` 全生态锁步统一升级至 `0.6.0`。
+- `@tidaltolabs/markdown-paging-echarts` 同步锁定 `@tidaltolabs/markdown-echarts@0.6.0`。
+
 ## [0.2.3] - 2026-12-11
 
 - 四个分页包统一切换至 GitHub Actions npm OIDC Trusted Publishing 拓扑发布流水线并完成版本验证。
