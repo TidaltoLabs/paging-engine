@@ -9,6 +9,10 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-18
+
+- 同步对齐上游 `@tidaltolabs/markdown-echarts` / `@tidaltolabs/markdown-mermaid` 至 `0.7.3` 并全生态锁步升版至 `0.7.3`。
+
 ## [0.7.2] - 2026-12-17
 
 - 同步对齐上游 `@tidaltolabs/markdown-echarts` / `@tidaltolabs/markdown-mermaid` 至 `0.7.2` 并全生态锁步升版至 `0.7.2`。
