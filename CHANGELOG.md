@@ -9,6 +9,10 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-17
+
+- 同步对齐上游 `@tidaltolabs/markdown-echarts` / `@tidaltolabs/markdown-mermaid` 至 `0.7.1` 并全生态锁步升版至 `0.7.1`。
+
 ## [0.7.0] - 2026-12-17
 
 - 将原 4 个子包及 PDF 驱动收口合并为单包 `@tidaltolabs/paging-engine`，暴露 `.` / `./content-blocks` / `./markdown` / `./echarts` / `./mermaid` / `./pdf` / `./pdf/playwright` / `./pdf/electron` 8 个子路径入口；Mermaid 适配器接入 `@tidaltolabs/markdown-mermaid` 安全规范化校验。
