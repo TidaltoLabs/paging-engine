@@ -9,8 +9,8 @@ import { build } from "esbuild";
 import { chromium } from "playwright";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const adapterRequire = createRequire(new URL("../packages/markdown-paging-echarts/package.json", import.meta.url));
-const chartStylePath = adapterRequire.resolve("@tidaltolabs/markdown-echarts/styles.css");
+const engineRequire = createRequire(new URL("../packages/paging-engine/package.json", import.meta.url));
+const chartStylePath = engineRequire.resolve("@tidaltolabs/markdown-echarts/styles.css");
 let server;
 let browser;
 let address;
@@ -19,7 +19,7 @@ before(async () => {
   const app = await build({
     stdin: {
       contents: await readFile(new URL("./browser-entry.js", import.meta.url), "utf8"),
-      resolveDir: resolve(root, "packages/markdown-paging")
+      resolveDir: resolve(root, "packages/paging-engine")
     },
     bundle: true,
     splitting: true,

@@ -71,7 +71,7 @@ jobs:
         with:
           name: paging-engine-${{ github.ref_name }}
           path: release
-      - name: Publish all 4 workspace tarballs in topological order
+      - name: Publish workspace tarball (OIDC Trusted Publishing)
         run: |
           npm --version
           node --input-type=module - <<'NODE'
@@ -89,9 +89,6 @@ jobs:
           }
           const order = [
             "@tidaltolabs/paging-engine",
-            "@tidaltolabs/markdown-paging",
-            "@tidaltolabs/markdown-paging-mermaid",
-            "@tidaltolabs/markdown-paging-echarts",
           ];
           if (byName.size !== order.length || order.some((n) => !byName.has(n))) {
             throw new Error(`产物映射与拓扑清单不一致: 发现 [${[...byName.keys()].join(", ")}]`);

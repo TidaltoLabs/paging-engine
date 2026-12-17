@@ -1,4 +1,4 @@
-import { CONTENT_BLOCK_CONTRACT_VERSION, waitForImage, type ContentBlockExtension, type MediaLayoutItem } from "@tidaltolabs/paging-engine/content-blocks";
+import { CONTENT_BLOCK_CONTRACT_VERSION, waitForImage, type ContentBlockExtension, type MediaLayoutItem } from "../content-blocks.js";
 
 function getImageBlock(image: HTMLImageElement) {
   const parent = image.parentElement;

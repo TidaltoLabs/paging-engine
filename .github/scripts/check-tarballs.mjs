@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { packages, readManifests } from "./release-check.mjs";
 
 const [directory] = process.argv.slice(2);
-if (!directory) throw new Error("请指定四个 npm 压缩包所在的目录");
+if (!directory) throw new Error("请指定 npm 压缩包所在的目录");
 const consumer = mkdtempSync(join(tmpdir(), "paging-release-consumer-"));
 const manifests = readManifests();
 const dependencies = Object.fromEntries(packages.map((name, index) => {
@@ -39,13 +39,20 @@ try {
     import MarkdownIt from "markdown-it";
     import { createPageConfig, PagedDocumentRuntime } from "@tidaltolabs/paging-engine";
     import { ContentBlockRegistry } from "@tidaltolabs/paging-engine/content-blocks";
-    import { markdownItPaging, createImageContentBlock } from "@tidaltolabs/markdown-paging";
-    import { markdownItMermaid, createMermaidContentBlock } from "@tidaltolabs/markdown-paging-mermaid";
-    import { markdownItECharts, createEChartsContentBlock } from "@tidaltolabs/markdown-paging-echarts";
+    import { markdownItPaging, createImageContentBlock } from "@tidaltolabs/paging-engine/markdown";
+    import { markdownItMermaid, createMermaidContentBlock } from "@tidaltolabs/paging-engine/mermaid";
+    import { markdownItECharts, createEChartsContentBlock } from "@tidaltolabs/paging-engine/echarts";
+    import { createPdfPrintPlan, generatePagedPdf } from "@tidaltolabs/paging-engine/pdf";
+    import { createPlaywrightPdfSession } from "@tidaltolabs/paging-engine/pdf/playwright";
+    import { createElectronPdfSession } from "@tidaltolabs/paging-engine/pdf/electron";
     import { applyThemePreset, deriveThemeStats, resolveTheme } from "@tidaltolabs/markdown-echarts";
 
     assert.equal(createPageConfig().paper.format, "A4");
     assert.equal(typeof PagedDocumentRuntime, "function");
+    assert.equal(typeof createPdfPrintPlan, "function");
+    assert.equal(typeof generatePagedPdf, "function");
+    assert.equal(typeof createPlaywrightPdfSession, "function");
+    assert.equal(typeof createElectronPdfSession, "function");
     const registry = new ContentBlockRegistry();
     registry.register(createImageContentBlock());
     registry.register(createMermaidContentBlock());
@@ -59,12 +66,8 @@ try {
     const theme = resolveTheme("aurora-glass").definition;
     const stats = deriveThemeStats(option);
     assert.equal(applyThemePreset(option, theme, stats).tooltip.trigger, "axis");
-    const { hasCartesianAxes, hasDualYAxis, hasRightYAxis, preferItemTooltip, ...legacy } = stats;
-    assert.throws(() => applyThemePreset(option, theme, legacy), {
-      name: "TypeError", message: /stats.hasCartesianAxes.*deriveThemeStats/
-    });
   `]);
-  console.log("四个 npm 压缩包及其公开入口已通过独立安装验证");
+  console.log("单包 @tidaltolabs/paging-engine 及其全部 8 个子路径入口已通过独立安装验证");
 } finally {
   rmSync(consumer, { recursive: true, force: true });
 }

@@ -1,6 +1,6 @@
 import MarkdownIt from "markdown-it";
 import { expect, it } from "vitest";
-import { markdownItPaging, markdownPagingCss } from "../src/index.js";
+import { markdownItPaging, markdownPagingCss } from "../src/markdown/index.js";
 
 it("仅将单张图片段落转成带安全图注的独立块", () => {
   const parser = new MarkdownIt({ html: false }).use(markdownItPaging);

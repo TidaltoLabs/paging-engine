@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { expect, it, vi } from "vitest";
-import { createEChartsContentBlock } from "../src/index.js";
+import { createEChartsContentBlock } from "../src/echarts/index.js";
 
 const context = { target: "preview", width: 150, height: 150, signal: new AbortController().signal } as const;
 

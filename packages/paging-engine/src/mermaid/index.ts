@@ -1,5 +1,6 @@
-import { CONTENT_BLOCK_CONTRACT_VERSION, recordContentBlockError, type ContentBlockExtension, type MediaVisual } from "@tidaltolabs/paging-engine/content-blocks";
+import { normalizeMermaidCode } from "@tidaltolabs/markdown-mermaid";
 import type MarkdownIt from "markdown-it";
+import { CONTENT_BLOCK_CONTRACT_VERSION, recordContentBlockError, type ContentBlockExtension, type MediaVisual } from "../content-blocks.js";
 import { createMermaidSiteConfig, resolveMermaidOptions } from "./config.js";
 import { replaceMermaidSvgWithImage } from "./static-image.js";
 
@@ -69,7 +70,8 @@ export function createMermaidContentBlock(
             for (const [index, node] of nodes.entries()) {
               signal.throwIfAborted();
               try {
-                const result = await mermaid.render(`mermaid-paged-document-${++mermaidSequence}`, node.textContent!);
+                const { code } = normalizeMermaidCode(node.textContent!);
+                const result = await mermaid.render(`mermaid-paged-document-${++mermaidSequence}`, code);
                 signal.throwIfAborted();
                 node.innerHTML = result.svg;
                 result.bindFunctions?.(node);

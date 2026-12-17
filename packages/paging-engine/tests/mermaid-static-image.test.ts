@@ -6,7 +6,7 @@ import {
   getLockedMermaidBoxSize,
   getMermaidImageAlt,
   replaceMermaidSvgWithImage
-} from "../src/static-image.js";
+} from "../src/mermaid/static-image.js";
 
 describe("Mermaid 静态 SVG 图片", () => {
   it("没有 SVG 时安全返回，独立文档里的 SVG 仍转换为可访问图片", () => {
@@ -61,5 +61,4 @@ describe("Mermaid 静态 SVG 图片", () => {
     );
     expect(getMermaidImageAlt(" ", null)).toBe("Mermaid 图表");
   });
-
 });

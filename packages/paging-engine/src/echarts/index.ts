@@ -1,4 +1,4 @@
-import { CONTENT_BLOCK_CONTRACT_VERSION, recordContentBlockError, type ContentBlockExtension, type MediaVisual } from "@tidaltolabs/paging-engine/content-blocks";
+import { CONTENT_BLOCK_CONTRACT_VERSION, recordContentBlockError, type ContentBlockExtension, type MediaVisual } from "../content-blocks.js";
 
 export { markdownItECharts } from "@tidaltolabs/markdown-echarts";
 export interface EChartsPagingOptions { output: "svg" | "png"; }

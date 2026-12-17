@@ -1,8 +1,8 @@
 import MarkdownIt from "markdown-it";
-import { PagedDocumentRuntime, ContentBlockRegistry, createPageConfig } from "../paging-engine/dist/index.js";
-import { createImageContentBlock, markdownItPaging, markdownPagingCss } from "./dist/index.js";
-import { createMermaidContentBlock, markdownItMermaid } from "../markdown-paging-mermaid/dist/index.js";
-import { createEChartsContentBlock, markdownItECharts } from "../markdown-paging-echarts/dist/index.js";
+import { PagedDocumentRuntime, ContentBlockRegistry, createPageConfig } from "./dist/index.js";
+import { createImageContentBlock, markdownItPaging, markdownPagingCss } from "./dist/markdown/index.js";
+import { createMermaidContentBlock, markdownItMermaid } from "./dist/mermaid/index.js";
+import { createEChartsContentBlock, markdownItECharts } from "./dist/echarts/index.js";
 import echartsCss from "@tidaltolabs/markdown-echarts/styles.css";
 
 const registry = new ContentBlockRegistry();

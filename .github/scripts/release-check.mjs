@@ -1,10 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 export const packages = [
-  "paging-engine",
-  "markdown-paging",
-  "markdown-paging-mermaid",
-  "markdown-paging-echarts"
+  "paging-engine"
 ];
 
 export function extractReleaseNotes(tag, manifests, changelog) {

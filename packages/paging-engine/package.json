@@ -1,5 +1,7 @@
 {
-  "version": "0.6.0",
+  "name": "@tidaltolabs/paging-engine",
+  "version": "0.7.0",
+  "description": "基于 Paged.js 的浏览器分页引擎，集成 Markdown、ECharts、Mermaid 与 Playwright/Electron PDF 导出驱动",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
@@ -10,6 +12,30 @@
     "./content-blocks": {
       "types": "./dist/content-blocks.d.ts",
       "import": "./dist/content-blocks.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown/index.d.ts",
+      "import": "./dist/markdown/index.js"
+    },
+    "./echarts": {
+      "types": "./dist/echarts/index.d.ts",
+      "import": "./dist/echarts/index.js"
+    },
+    "./mermaid": {
+      "types": "./dist/mermaid/index.d.ts",
+      "import": "./dist/mermaid/index.js"
+    },
+    "./pdf": {
+      "types": "./dist/pdf/index.d.ts",
+      "import": "./dist/pdf/index.js"
+    },
+    "./pdf/playwright": {
+      "types": "./dist/pdf/playwright.d.ts",
+      "import": "./dist/pdf/playwright.js"
+    },
+    "./pdf/electron": {
+      "types": "./dist/pdf/electron.d.ts",
+      "import": "./dist/pdf/electron.js"
     }
   },
   "files": [
@@ -30,8 +56,37 @@
     "type": "git",
     "url": "git+https://github.com/TidaltoLabs/paging-engine.git"
   },
-  "name": "@tidaltolabs/paging-engine",
   "dependencies": {
+    "@tidaltolabs/markdown-echarts": "0.7.0",
+    "@tidaltolabs/markdown-mermaid": "0.7.0",
     "pagedjs": "0.4.3"
+  },
+  "peerDependencies": {
+    "@mermaid-js/layout-elk": "^0.2.2",
+    "echarts": "^6.1.0",
+    "markdown-it": "^14.3.0",
+    "mermaid": "^11.16.0"
+  },
+  "peerDependenciesMeta": {
+    "@mermaid-js/layout-elk": {
+      "optional": true
+    },
+    "echarts": {
+      "optional": true
+    },
+    "markdown-it": {
+      "optional": true
+    },
+    "mermaid": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mermaid-js/layout-elk": "0.2.2",
+    "@types/markdown-it": "14.1.2",
+    "@types/node": ">=22.0.0",
+    "echarts": "6.1.0",
+    "markdown-it": "14.3.3",
+    "mermaid": "11.16.0"
   }
 }

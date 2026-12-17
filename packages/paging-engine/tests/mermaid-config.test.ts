@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createMermaidSiteConfig, resolveMermaidOptions } from "../src/config.js";
+import { createMermaidSiteConfig, resolveMermaidOptions } from "../src/mermaid/config.js";
 
 it("为渲染填充默认值，并锁定 Mermaid 的站点安全字段", () => {
   const defaults = resolveMermaidOptions(undefined);

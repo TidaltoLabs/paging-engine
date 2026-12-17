@@ -1,14 +1,14 @@
+import chartCss from "@tidaltolabs/markdown-echarts/styles.css?inline";
 import MarkdownIt from "markdown-it";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createEChartsContentBlock, markdownItECharts } from "../src/echarts/index.js";
 import {
   ContentBlockRegistry,
   createPageConfig,
   PagedDocumentRuntime
-} from "../../paging-engine/src/index.js";
-import { createMermaidContentBlock, markdownItMermaid } from "../../markdown-paging-mermaid/src/index.js";
-import { createEChartsContentBlock, markdownItECharts } from "../../markdown-paging-echarts/src/index.js";
-import chartCss from "../../markdown-paging-echarts/tests/chart-css.js";
-import { createImageContentBlock, markdownItPaging, markdownPagingCss } from "../src/index.js";
+} from "../src/index.js";
+import { createImageContentBlock, markdownItPaging, markdownPagingCss } from "../src/markdown/index.js";
+import { createMermaidContentBlock, markdownItMermaid } from "../src/mermaid/index.js";
 
 const parser = new MarkdownIt({ html: false })
   .use(markdownItPaging)
