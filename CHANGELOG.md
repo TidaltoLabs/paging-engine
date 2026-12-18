@@ -9,6 +9,11 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-18
+
+- `package.json` 精准声明 `sideEffects`（`./dist/paged-inline-style-guard.js`、`./dist/paged-table-handler.js`），保护模块顶层 Paged.js `registerHandlers` 注册不被打包裁剪；
+- 同步对齐上游 `@tidaltolabs/markdown-echarts` / `@tidaltolabs/markdown-mermaid` 至 `0.7.4` 并全生态锁步升版至 `0.7.4`。
+
 ## [0.7.3] - 2026-12-18
 
 - 同步对齐上游 `@tidaltolabs/markdown-echarts` / `@tidaltolabs/markdown-mermaid` 至 `0.7.3` 并全生态锁步升版至 `0.7.3`。
