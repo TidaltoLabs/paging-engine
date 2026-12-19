@@ -1,6 +1,6 @@
 {
   "name": "@tidaltolabs/paging-engine",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "description": "基于 Paged.js 的浏览器分页引擎，集成 Markdown、ECharts、Mermaid 与 Playwright/Electron PDF 导出驱动",
   "license": "Apache-2.0",
   "type": "module",
@@ -61,8 +61,8 @@
     "url": "git+https://github.com/TidaltoLabs/paging-engine.git"
   },
   "dependencies": {
-    "@tidaltolabs/markdown-echarts": "0.7.4",
-    "@tidaltolabs/markdown-mermaid": "0.7.4",
+    "@tidaltolabs/markdown-echarts": "0.8.0",
+    "@tidaltolabs/markdown-mermaid": "0.8.0",
     "pagedjs": "0.4.3"
   },
   "peerDependencies": {
