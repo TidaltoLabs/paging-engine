@@ -2,7 +2,7 @@
 title: A1 · Paging Engine 契约
 type: architecture
 status: active
-updated: 2026-12-05
+updated: 2026-12-19
 ---
 
 # A1 · Paging Engine 契约
@@ -18,12 +18,13 @@ updated: 2026-12-05
 
 ## 二、模块与运行时
 
-| npm 包 | 接口及所有权 |
+| 子路径（单包 `@tidaltolabs/paging-engine`） | 接口及所有权 |
 | --- | --- |
-| `@tidaltolabs/paging-engine` | `PagedDocumentRuntime`、页饰与 `ContentBlockRegistry`。按渲染会话处理 DOM、分页和资源就绪 |
-| `@tidaltolabs/markdown-paging` | `markdownItPaging`、普通图片及连续显示需要的 Markdown 样式 |
-| `@tidaltolabs/markdown-paging-mermaid` | Markdown 围栏、Mermaid 安全模式和单文档布局配置 |
-| `@tidaltolabs/markdown-paging-echarts` | ECharts 围栏和 SVG／PNG 产物，依赖公开的 `markdown-echarts` |
+| `.` / `./content-blocks` | `PagedDocumentRuntime`、页饰与 `ContentBlockRegistry`。按渲染会话处理 DOM、分页和资源就绪 |
+| `./markdown` | `markdownItPaging`、普通图片及连续显示需要的 Markdown 样式 |
+| `./mermaid` | Markdown 围栏、Mermaid 安全模式和单文档布局配置 |
+| `./echarts` | ECharts 围栏和 SVG／PNG 产物，依赖公开的 `@tidaltolabs/markdown-echarts` |
+| `./pdf`（`/playwright` / `/electron`） | `createPdfPrintPlan`、`generatePagedPdf` 与双宿主 PDF 打印驱动 |
 
 ## 三、布局契约
 

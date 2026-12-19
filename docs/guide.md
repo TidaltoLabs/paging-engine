@@ -27,4 +27,4 @@ Paged.js 原生在面对大跨页表格、贴底标题和超长代码块时可�
 ## 3. 内容块扩展机制（`ContentBlockRegistry`）
 
 - 内容块扩展契约版本为 `CONTENT_BLOCK_CONTRACT_VERSION = 1`。
-- 内置三类独立可选包（`@tidaltolabs/markdown-paging` 图片块、`markdown-paging-mermaid`、`markdown-paging-echarts`），按文档实际存在的围栏动态运行，失败降级输出可见错误块与 `ContentBlockDiagnostic`，绝不打断全篇分页。
+- 内置三类同包按需子路径（`@tidaltolabs/paging-engine/markdown` 图片块、`./mermaid`、`./echarts`），按文档实际存在的围栏动态运行，失败降级输出可见错误块与 `ContentBlockDiagnostic`，绝不打断全篇分页。
