@@ -7,6 +7,11 @@ updated: 2026-12-11
 
 # 更新日志
 
+## [0.9.2] - 2026-12-26
+
+### 变更
+- 随 `markdown-kit v0.9.2` 全 15 仓严格锁步对齐发布（对齐 `@tidaltolabs/markdown-echarts@0.9.2` 与 `@tidaltolabs/markdown-mermaid@0.9.2`，无功能行为变更）。
+
 ## [0.9.1] - 2026-12-26
 
 ### 变更
